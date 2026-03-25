@@ -89,9 +89,10 @@ export type OrBooleanExpression = {
 
 type LeftRightBooleanExpression<__Typ> = {
     __typ: __Typ
-    left: BooleanExpression
-    right: BooleanExpression
+    left: ValueRef
+    right: ValueRef
 }
+
 
 export type EqBooleanExpression = LeftRightBooleanExpression<"eq">
 export type NeqBooleanExpression = LeftRightBooleanExpression<"neq">

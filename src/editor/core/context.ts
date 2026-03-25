@@ -31,7 +31,6 @@ export const EditorContext = createContext<EditorContextType>(null)
 export type CreateEditorContextOptions = {
     // schema to work on. if undefined context will use default one
     initialSchema?: FormSchema
-
 }
 
 

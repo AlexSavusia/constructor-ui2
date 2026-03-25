@@ -1,4 +1,4 @@
-import type {Key} from "../types.ts";
+import type {ConstPath, Key, SchemaPath} from "../types.ts";
 import type {ActionRule} from "../logic/engine/types.ts";
 import type {ObjPath} from "../utils/path.ts";
 import type {ElementType} from "./options.ts";
@@ -50,10 +50,6 @@ export type FormLookup = {
     rowFilters: Record<string, ActionRule[]>
 }
 
-export type FormInteractionMapping = {
-    from: ObjPath
-    to: ObjPath
-}
 
 export type FormInteraction = {
     //identifier
@@ -61,9 +57,15 @@ export type FormInteraction = {
     // set of rules used to determine when interaction should be fired
     activationRule: ActionRule[]
     // state field to json request body field
-    requestMapping: FormInteractionMapping
+    requestMapping: {
+        from: SchemaPath,
+        to: ObjPath
+    }[]
     // response body field to state
-    responseMapping: FormInteractionMapping
+    responseMapping: {
+        from: ObjPath,
+        to: Exclude<SchemaPath, ConstPath>
+    }[]
 }
 
 export type FormElement = {
@@ -86,7 +88,7 @@ export type FormElementOptions = {
     // list of available properties for this element
     availableProperties: Set<ElementPropertyType> // constant
     // definition of
-    properties: Record<ElementPropertyType, ElementProperty>
+    properties: Partial<Record<ElementPropertyType, ElementProperty>>
 }
 
 //types of every property available to any element
@@ -96,16 +98,22 @@ export type ElementPropertyType =
     | "disabled" // can user interact with the field? (if true "required" is ignored) (for buttons and input fields)
 
 // describes how to set field property during field rerender
-export type ElementProperty = {
-    // identifier
-    key: ElementPropertyType
-} & ({
+export type ElementProperty = ElementPropertyRule | ElementPropertyFixed
+
+export type ElementPropertyRule = {
+    __typ: "rule"
     // set of rules used to decide what to do with property value
     rules: Record<Key, ActionRule>
-} | {
+}
+
+export type ElementPropertyFixed = {
+    __typ: "val"
+    // identifier
+    key: ElementPropertyType
     // constant value for property if no rule were set (this will be used by default for each property)
     value: boolean
-})
+}
+
 
 export type FormMeta = {
     //...
