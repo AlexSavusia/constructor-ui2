@@ -89,8 +89,8 @@ export type OrBooleanExpression = {
 
 type LeftRightBooleanExpression<__Typ> = {
     __typ: __Typ
-    left: ValueRef
-    right: ValueRef
+    left: Ref
+    right: Ref
 }
 
 
@@ -104,37 +104,70 @@ export type LteBooleanExpression = LeftRightBooleanExpression<"lte">
 
 export type IsEmptyBooleanExpression = {
     __typ: "isEmpty"
-    item: ValueRef
+    item: Ref
 }
 
 export type IsNotEmptyBooleanExpression = {
     __typ: "isNotEmpty"
-    item: ValueRef
+    item: Ref
 }
 
 // check if ValueRef exists or not
 export type ExistsBooleanExpression = {
     __typ: "exists"
-    item: ValueRef
+    item: Ref
 }
 
 export type NotExistsBooleanExpression = {
     __typ: "notExists"
-    item: ValueRef
+    item: Ref
 }
 
 
 // array expressions
 export type IncludesBooleanExpression = {
     __typ: "includes",
-    array: ValueRef,
-    target: ValueRef,
+    array: Ref,
+    target: Ref,
 }
 
 export type ValueRefValueType = "string" | "number" | "boolean" | "array" | "object"
 
 
 // Expression language definition
+
+export type Ref = ValueRef | ExpressionRef
+
+// describes operators that used to construct simple math expressions
+export type ExpressionRef =
+    | AddExpressionRef
+    | SubExpressionRef
+    | MulExpressionRef
+    | DivExpressionRef
+
+export type AddExpressionRef = {
+    __typ: "add"
+    left: Ref
+    right: Ref
+}
+
+export type SubExpressionRef = {
+    __typ: "sub"
+    left: Ref
+    right: Ref
+}
+
+export type MulExpressionRef = {
+    __typ: "mul"
+    left: Ref
+    right: Ref
+}
+
+export type DivExpressionRef = {
+    __typ: "div"
+    left: Ref
+    right: Ref
+}
 
 // describes single reference.
 // reference could be a const value or real reference to anything that exists on schema
