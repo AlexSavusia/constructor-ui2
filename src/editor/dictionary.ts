@@ -38,6 +38,7 @@ export type ReferenceDictionarySchemaItem = {
 
 //describes dictionary data row
 export type DictionaryRow = {
+    id: DictIdType
     order: number // used for sorting and proper rendering
     data: DictionaryRowItem[]
 }

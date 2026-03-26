@@ -103,7 +103,7 @@ export type ElementProperty = ElementPropertyRule | ElementPropertyFixed
 export type ElementPropertyRule = {
     __typ: "rule"
     // set of rules used to decide what to do with property value
-    rules: Record<Key, ActionRule>
+    rules: Record<Key, ActionRule[]>
 }
 
 export type ElementPropertyFixed = {

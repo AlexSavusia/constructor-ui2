@@ -5,25 +5,13 @@ import type {Key} from "../types.ts";
 
 // Context state value for form
 type FormContextValue = {
-    currentEditingStep?: Key
     schema: FormSchema
 
 }
 
 // Set of actions available on form context
 type FormContextActions = {
-    // adds step into schema with label = stepLabel
-    useAddStep: (stepLabel: string) => void,
-    // deletes step by key
-    useDeleteStep: (stepKey: Key) => void
-    // zustand like step meta update action
-    useUpdateStepMeta: (old: FormStepMeta) => Partial<FormStepMeta>
 
-    // sets currentEditingStep key = stepKey
-    useSetEditingStep: (stepKey: Key) => void
-
-    // sets currentEditingStep = undefined
-    useClearEditingStep: () => void
 }
 
 // Set of selectors available on form context
