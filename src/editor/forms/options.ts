@@ -1,5 +1,10 @@
 import type {MakeAliasFrom} from "../utils/types.ts";
-import type {ActionRule} from "../logic/engine/types.ts";
+
+import type {FormFieldInputCustomOptions, FormFieldTextareaCustomOptions, FormFieldNumberCustomOptions, FormFieldDateCustomOptions, FormFieldSelectCustomOptions, FormFieldDictCustomOptions, FormFieldFileUploadCustomOptions} from "./elements/types/inputs";
+import type {FormFieldTitleCustomOptions, FormFieldAgreeCustomOptions, FormFieldDescriptionCustomOptions, FormSectionCardCustomOptions} from "./elements/types/content";
+import type {FormButtonCustomOptions, FormTabsCustomOptions, FormTransitionButtonCustomOptions} from "./elements/types/ux";
+import type {FormFieldRadioGroupCustomOptions, FormFieldCheckboxGroupCustomOptions} from "./elements/types/controls";
+import type {FormTableCustomOptions} from "./elements/types/table";
 
 // custom options for each step field are described here
 
@@ -16,22 +21,24 @@ import type {ActionRule} from "../logic/engine/types.ts";
 // And Don't forget to add your newly created option type to this alias
 export type ElementType = MakeAliasFrom<
     | FormFieldInputCustomOptions
-    | FormTransitionButtonCustomOptions
-    /*<YOUR NEW TYPE HERE>*/,
+    | FormFieldTextareaCustomOptions
+    | FormFieldNumberCustomOptions
+    | FormFieldDateCustomOptions
+    | FormFieldSelectCustomOptions
+    | FormFieldDictCustomOptions
+    | FormFieldFileUploadCustomOptions
+    | FormFieldTitleCustomOptions
+    | FormFieldAgreeCustomOptions
+    | FormFieldDescriptionCustomOptions
+    | FormFieldRadioGroupCustomOptions
+    | FormFieldCheckboxGroupCustomOptions
+    | FormTableCustomOptions
+    | FormButtonCustomOptions
+    | FormTabsCustomOptions
+    | FormSectionCardCustomOptions
+    | FormTransitionButtonCustomOptions,
     "__typ">
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-export type FormFieldInputCustomOptions = {
-    __typ: "input"
-    placeholder?: string,
-    mode: "email" | "numeric" | "text"
-    mask?: string
-}
-
-export type FormTransitionButtonCustomOptions = {
-    __typ: "transition_button"
-    transitionRules: ActionRule[]
-}
