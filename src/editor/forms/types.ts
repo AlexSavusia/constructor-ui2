@@ -1,5 +1,5 @@
 import type {ConstPath, Key, SchemaPath} from "../types.ts";
-import type {ActionRule} from "../logic/engine/types.ts";
+import type {ActionRule, ConstValueRef, VarValueRef} from "../logic/engine/types.ts";
 import type {ObjPath} from "../utils/path.ts";
 import type {ElementType} from "./options.ts";
 
@@ -12,6 +12,21 @@ export type FormSchema = {
     steps: Record<Key, FormStep>
     // meta information needed for form
     meta: FormMeta
+
+    variables: Record<Key, FormVariable>
+    constants: Record<Key, FormConstant>
+}
+
+export type FormVariable = {
+    key: Key
+    label: string
+    valueType: VarValueRef['valueType']
+}
+
+export type FormConstant = {
+    key: Key
+    label: string
+    value: ConstValueRef
 }
 
 // describes from step. its fields lookups layouts api interactions next step transition rule etc
@@ -27,6 +42,7 @@ export type FormStep = {
     // set of step's lookups derived from fields (fetched when step is rendered)
     lookups: Record<Key, FormLookup>
 }
+
 
 export type FormStepMeta = {
     // step display name
