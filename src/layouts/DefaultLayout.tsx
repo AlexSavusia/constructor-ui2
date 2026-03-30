@@ -30,7 +30,7 @@ export default function DefaultLayout() {
             />
 
             <main className="app-main">
-                <div className="app-content p-3 d-flex justify-content-center">
+                <div className="app-content p-3 d-flex justify-content-center w-100">
                     <Outlet />
                 </div>
             </main>
