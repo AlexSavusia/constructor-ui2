@@ -1,4 +1,12 @@
-import type {FormElement, FormElementOptions, FormSchema, FormStep, FormStepMeta} from "../forms/types.ts";
+import type {
+    FormConstant,
+    FormElement,
+    FormElementOptions,
+    FormSchema,
+    FormStep,
+    FormStepMeta,
+    FormVariable
+} from "../forms/types.ts";
 import {createContext, useContext} from "react";
 import type {Nullable} from "../utils/types.ts";
 import {useStore} from "zustand/react";
@@ -26,14 +34,13 @@ export type EditorContextValue = {
     }
 }
 
+
 // Set of actions available on form editor context
 export type EditorContextActionsDefinitions = {
     // adds step into schema with label = stepLabel
     useAddStep: (stepLabel: string, stepKey: Key) => void,
     // deletes step by key
     useDeleteStep: (stepKey: Key) => void
-    // zustand like step meta update action
-    useUpdateStepMeta: (stepKey: Key, stepMeta: FormStepMeta) => void
 
     // sets currentEditingStep key = stepKey
     useSetEditingStep: (stepKey: Key) => void
@@ -41,6 +48,8 @@ export type EditorContextActionsDefinitions = {
     useClearEditingStep: () => void
     // persists currentEditingStep data into corresponding step and sets currentEditingStep = undefined
     usePersistEditingStep: () => void
+    // zustand like step meta update action
+    useUpdateStepMeta: (stepMeta: Partial<FormStepMeta>) => void
 
     // adds element into current editing step fields obj
     useAddFormElement: (element: FormElement) => void
@@ -51,14 +60,26 @@ export type EditorContextActionsDefinitions = {
     // sets object at currentEditingRule.ruleSet[inRulePath] = updateSlice
     useUpdateEditingRule: (inRulePath: ObjPath, updateSlice: unknown) => void
     // sets object in schema at currentEditingRule.path = ruleSet
-    persistEditingRule: () => void,
+    usePersistEditingRule: () => void,
+    // sets currentEditingRule = undefined
+    useClearEditingRule: () => void,
 
     // sets currentEditingFieldSettings with field settings
     useSetEditingFieldSettings: (fieldKey: Key) => void
     // updates currentEditingFieldSettings value object
-    useUpdateEditingFieldSettings: (options: FormElementOptions) => void
+    useUpdateEditingFieldSettings: (options: Partial<FormElementOptions>) => void
     // persists currentEditingFieldSettings data into corresponding field and sets currentEditingFieldSettings = undefined
     usePersistEditingFieldSettings: () => void
+    // sets currentEditingFieldSettings = undefined
+    useClearEditingFieldSettings: () => void
+
+    useAddFormVariable: (variable: FormVariable) => void
+    useDeleteFormVariable: (variableKey: Key) => void
+    useUpdateFormVariable: (variableKey: Key, variable: Partial<Omit<FormVariable, "key">>) => void
+    useAddFormConst: (constVar: FormConstant) => void
+    useDeleteFormConst: (constKey: Key) => void
+    useUpdateFormConst: (constKey: Key, constVar: Partial<Omit<FormConstant, "key">>) => void
+
 }
 
 // Set of selectors available on form editor context
@@ -115,16 +136,16 @@ export const createEditorContext = (opts: CreateEditorContextOptions)=>
             }
         }),
 
-        useUpdateStepMeta: (stepKey: Key, stepMeta: FormStepMeta) => set(state => {
+        useUpdateStepMeta: (stepMeta) => set(state => {
+            if(!state.currentEditingStep) {
+                throw new Error("useUpdateStepMeta requires currentEditingStep")
+            }
             return {
-                schema: {
-                    ...state.schema,
-                    steps: {
-                        ...state.schema.steps,
-                        [stepKey]: {
-                            ...state.schema.steps[stepKey],
-                            meta: stepMeta
-                        }
+                currentEditingStep: {
+                    ...state.currentEditingStep,
+                    meta: {
+                        ...state.currentEditingStep.meta,
+                        ...stepMeta
                     }
                 }
             }
@@ -208,7 +229,7 @@ export const createEditorContext = (opts: CreateEditorContextOptions)=>
             }
         }),
 
-        persistEditingRule: () => set(state => {
+        usePersistEditingRule: () => set(state => {
             if(!state.currentEditingStep) {
                 throw new Error("useUpdateEditingRule requires currentEditingStep")
             }
@@ -247,7 +268,10 @@ export const createEditorContext = (opts: CreateEditorContextOptions)=>
             return {
                 currentEditingFieldSettings: {
                     ...state.currentEditingFieldSettings,
-                    options,
+                    options: {
+                        ...state.currentEditingFieldSettings.options,
+                        ...options,
+                    },
                 }
             }
         }),
@@ -271,6 +295,77 @@ export const createEditorContext = (opts: CreateEditorContextOptions)=>
                     }
                 },
                 currentEditingFieldSettings: undefined
+            }
+        }),
+
+        useClearEditingFieldSettings: () => set(() => ({currentEditingFieldSettings: undefined})),
+
+        useClearEditingRule: () => set(()=>({currentEditingRule: undefined})),
+
+        useAddFormVariable: (variable) => set(state => ({
+            schema: {
+                ...state.schema,
+                variables: {
+                    ...state.schema.variables,
+                    [variable.key]: variable
+                }
+            }
+        })),
+
+        useDeleteFormVariable: (variableKey) => set(state => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const {[variableKey]: _, ...left} = state.schema.variables;
+            return {
+                schema: {
+                    ...state.schema,
+                    variables: left
+                }
+            }
+        }),
+
+        useUpdateFormVariable: (variableKey, variable) => set(state => ({
+            schema: {
+                ...state.schema,
+                variables: {
+                    ...state.schema.variables,
+                    [variableKey]: {
+                        ...state.schema.variables[variableKey],
+                        ...variable
+                    }
+                }
+            }
+        })),
+
+        useAddFormConst: (constVar) => set(state => ({
+            schema: {
+                ...state.schema,
+                constants: {
+                    ...state.schema.constants,
+                    [constVar.key]: constVar
+                }
+            }
+        })),
+        useUpdateFormConst: (constKey, constVar) => set(state => ({
+            schema: {
+                ...state.schema,
+                constants: {
+                    ...state.schema.constants,
+                    [constKey]: {
+                        ...state.schema.constants[constKey],
+                        ...constVar!
+                    }
+                }
+            }
+        })),
+
+        useDeleteFormConst: (constKey) => set(state => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const {[constKey]: _, ...left} = state.schema.constants;
+            return {
+                schema: {
+                    ...state.schema,
+                    constants: left
+                }
             }
         })
     }));
